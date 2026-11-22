@@ -3,7 +3,7 @@
 **Claretiano Centro Universitário — MBA em Engenharia de Software**
 **Autor:** Rogério Cardoso de Oliveira · **Orientador:** Prof. Dr. Alexandre Leite Rangel
 
-[![Testes](https://github.com/USUARIO/REPOSITORIO/actions/workflows/testes.yml/badge.svg)](https://github.com/USUARIO/REPOSITORIO/actions/workflows/testes.yml)
+[![Testes](https://github.com/rogerio-cardoso-ia/roger-tcc-usp/actions/workflows/testes.yml/badge.svg)](https://github.com/rogerio-cardoso-ia/roger-tcc-usp/actions/workflows/testes.yml)
 · **Demonstração online:** https://SEU-PROJETO.vercel.app
 
 ![Simulador da PoC](docs/interface.png)
