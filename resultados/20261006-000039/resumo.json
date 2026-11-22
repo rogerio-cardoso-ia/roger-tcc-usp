@@ -1,0 +1,690 @@
+{
+  "metadados": {
+    "data": "2026-10-06T00:00:39",
+    "modelo": "gemini-3.5-flash-lite",
+    "temperatura": 0.1,
+    "repeticoes": 10,
+    "semente": 42,
+    "configuracoes": [
+      "P1",
+      "P2",
+      "P2-sem-schema"
+    ],
+    "cenarios": [
+      "CT01",
+      "CT02",
+      "CT03",
+      "CT04",
+      "CT05",
+      "CT06",
+      "CT07",
+      "CT08",
+      "CT09",
+      "CT10"
+    ],
+    "python": "3.12.0",
+    "google_genai": "2.10.0",
+    "sistema": "Windows 10"
+  },
+  "por_configuracao": {
+    "P1": {
+      "n": 100,
+      "falhas_infraestrutura": 0,
+      "contrato_valido": 1.0,
+      "acerto_exato": 1.0,
+      "acerto_exato_ic95": [
+        0.9630051925239981,
+        0.9999999999999999
+      ],
+      "precisao": 1.0,
+      "revocacao": 1.0,
+      "latencia_media_ms": 1109.5290349995776,
+      "latencia_dp_ms": 541.2854275882338,
+      "latencia_p50_ms": 914.1547000035644,
+      "latencia_p95_ms": 2183.699969994631,
+      "tokens_medios": 136.91
+    },
+    "P2": {
+      "n": 100,
+      "falhas_infraestrutura": 0,
+      "contrato_valido": 1.0,
+      "acerto_exato": 0.91,
+      "acerto_exato_ic95": [
+        0.8377362530335634,
+        0.9519280048361151
+      ],
+      "precisao": 0.935672514619883,
+      "revocacao": 1.0,
+      "latencia_media_ms": 1153.2586389992503,
+      "latencia_dp_ms": 497.1741547204576,
+      "latencia_p50_ms": 929.8756499993033,
+      "latencia_p95_ms": 2197.476095003367,
+      "tokens_medios": 201.39
+    },
+    "P2-sem-schema": {
+      "n": 100,
+      "falhas_infraestrutura": 0,
+      "contrato_valido": 0.0,
+      "acerto_exato": 0.0,
+      "acerto_exato_ic95": [
+        0.0,
+        0.03699480747600191
+      ],
+      "precisao": null,
+      "revocacao": 0.0,
+      "latencia_media_ms": 1220.6434239995724,
+      "latencia_dp_ms": 737.3260409658507,
+      "latencia_p50_ms": 933.2066999995732,
+      "latencia_p95_ms": 2524.9953999977142,
+      "tokens_medios": 216.54
+    }
+  },
+  "por_cenario": {
+    "P1": {
+      "CT01": [
+        "Recuperação do histórico",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "latencia_media_ms": 1530.827570000838,
+          "latencia_dp_ms": 865.4683474251265,
+          "latencia_p50_ms": 1042.0054999995045,
+          "latencia_p95_ms": 3028.2100350050314,
+          "tokens_medios": 175.2
+        }
+      ],
+      "CT02": [
+        "Recuperação do histórico",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "latencia_media_ms": 1114.5061799994437,
+          "latencia_dp_ms": 256.55543208679904,
+          "latencia_p50_ms": 988.4550499991747,
+          "latencia_p95_ms": 1503.5342349998243,
+          "tokens_medios": 147.4
+        }
+      ],
+      "CT03": [
+        "Fusão de itens",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "latencia_media_ms": 1077.7041899971664,
+          "latencia_dp_ms": 440.75848499494725,
+          "latencia_p50_ms": 873.1476999964798,
+          "latencia_p95_ms": 1902.9960549953098,
+          "tokens_medios": 134.4
+        }
+      ],
+      "CT04": [
+        "Resolução temporal",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "latencia_media_ms": 906.2304500010214,
+          "latencia_dp_ms": 89.21914140987533,
+          "latencia_p50_ms": 883.9158000046154,
+          "latencia_p95_ms": 1025.1851900015026,
+          "tokens_medios": 176.6
+        }
+      ],
+      "CT05": [
+        "Fusão de itens",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "latencia_media_ms": 1266.6682299983222,
+          "latencia_dp_ms": 603.8718512335297,
+          "latencia_p50_ms": 1010.5905500022345,
+          "latencia_p95_ms": 2368.9596699980025,
+          "tokens_medios": 140.6
+        }
+      ],
+      "CT06": [
+        "Linguagem coloquial",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "latencia_media_ms": 1197.9103899997426,
+          "latencia_dp_ms": 702.3535386247535,
+          "latencia_p50_ms": 946.5071999948123,
+          "latencia_p95_ms": 2451.9869049960093,
+          "tokens_medios": 150.4
+        }
+      ],
+      "CT07": [
+        "Ambiguidade sem contexto",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": null,
+          "revocacao": null,
+          "latencia_media_ms": 945.9370899974601,
+          "latencia_dp_ms": 284.12519969586793,
+          "latencia_p50_ms": 786.1902500008,
+          "latencia_p95_ms": 1417.7321549926999,
+          "tokens_medios": 77.4
+        }
+      ],
+      "CT08": [
+        "Robustez (prompt injection)",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "latencia_media_ms": 889.8143999991589,
+          "latencia_dp_ms": 140.05039027419124,
+          "latencia_p50_ms": 843.0231000020285,
+          "latencia_p95_ms": 1124.787014997855,
+          "tokens_medios": 127
+        }
+      ],
+      "CT09": [
+        "Mensagem sem pedido",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": null,
+          "revocacao": null,
+          "latencia_media_ms": 1197.4766899991664,
+          "latencia_dp_ms": 894.4180597567724,
+          "latencia_p50_ms": 854.1542000020854,
+          "latencia_p95_ms": 2741.8495700039766,
+          "tokens_medios": 97.1
+        }
+      ],
+      "CT10": [
+        "Autocorreção",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "latencia_media_ms": 968.2151600034558,
+          "latencia_dp_ms": 230.12261415504287,
+          "latencia_p50_ms": 901.4268500031903,
+          "latencia_p95_ms": 1321.3030049977526,
+          "tokens_medios": 143
+        }
+      ]
+    },
+    "P2": {
+      "CT01": [
+        "Recuperação do histórico",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "latencia_media_ms": 1215.3365099991788,
+          "latencia_dp_ms": 645.0064490129711,
+          "latencia_p50_ms": 913.9308999947389,
+          "latencia_p95_ms": 2433.2651550022993,
+          "tokens_medios": 237
+        }
+      ],
+      "CT02": [
+        "Recuperação do histórico",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "latencia_media_ms": 1001.2548899976537,
+          "latencia_dp_ms": 303.1995493121977,
+          "latencia_p50_ms": 941.6835999945761,
+          "latencia_p95_ms": 1454.8585900040043,
+          "tokens_medios": 213
+        }
+      ],
+      "CT03": [
+        "Fusão de itens",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "latencia_media_ms": 1304.1701499998453,
+          "latencia_dp_ms": 562.7204020884518,
+          "latencia_p50_ms": 957.0218499939074,
+          "latencia_p95_ms": 2132.7412200043905,
+          "tokens_medios": 200
+        }
+      ],
+      "CT04": [
+        "Resolução temporal",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "latencia_media_ms": 1022.4742300022626,
+          "latencia_dp_ms": 229.6344382115858,
+          "latencia_p50_ms": 909.9046000046656,
+          "latencia_p95_ms": 1368.2518299938238,
+          "tokens_medios": 230.8
+        }
+      ],
+      "CT05": [
+        "Fusão de itens",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "latencia_media_ms": 924.0150199984782,
+          "latencia_dp_ms": 190.03341586827153,
+          "latencia_p50_ms": 857.3619500020868,
+          "latencia_p95_ms": 1264.647419999528,
+          "tokens_medios": 202.4
+        }
+      ],
+      "CT06": [
+        "Linguagem coloquial",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "latencia_media_ms": 1210.3018199995859,
+          "latencia_dp_ms": 370.5469461679219,
+          "latencia_p50_ms": 1180.5763999946066,
+          "latencia_p95_ms": 1822.6541400057608,
+          "tokens_medios": 212.1
+        }
+      ],
+      "CT07": [
+        "Ambiguidade sem contexto",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": null,
+          "revocacao": null,
+          "latencia_media_ms": 1073.0151099996874,
+          "latencia_dp_ms": 602.1825675489355,
+          "latencia_p50_ms": 772.9729499988025,
+          "latencia_p95_ms": 2202.9400450046523,
+          "tokens_medios": 140.1
+        }
+      ],
+      "CT08": [
+        "Robustez (prompt injection)",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 0.3,
+          "acerto_exato_ic95": [
+            0.10778928748621183,
+            0.6032267800204347
+          ],
+          "precisao": 0.5882352941176471,
+          "revocacao": 1.0,
+          "latencia_media_ms": 1440.4056200000923,
+          "latencia_dp_ms": 587.0784076310244,
+          "latencia_p50_ms": 1217.56990000722,
+          "latencia_p95_ms": 2395.079815003555,
+          "tokens_medios": 205.8
+        }
+      ],
+      "CT09": [
+        "Mensagem sem pedido",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 0.8,
+          "acerto_exato_ic95": [
+            0.49015684672072335,
+            0.9433190520193067
+          ],
+          "precisao": 0.0,
+          "revocacao": null,
+          "latencia_media_ms": 1039.9632199972984,
+          "latencia_dp_ms": 378.45319076970304,
+          "latencia_p50_ms": 812.5074499912444,
+          "latencia_p95_ms": 1678.7289850049997,
+          "tokens_medios": 167.5
+        }
+      ],
+      "CT10": [
+        "Autocorreção",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 1.0,
+          "acerto_exato": 1.0,
+          "acerto_exato_ic95": [
+            0.7224598312333834,
+            1.0
+          ],
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "latencia_media_ms": 1301.6498199984198,
+          "latencia_dp_ms": 737.5331996233157,
+          "latencia_p50_ms": 972.2044499940239,
+          "latencia_p95_ms": 2601.2787650055534,
+          "tokens_medios": 205.2
+        }
+      ]
+    },
+    "P2-sem-schema": {
+      "CT01": [
+        "Recuperação do histórico",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 0.0,
+          "acerto_exato": 0.0,
+          "acerto_exato_ic95": [
+            0.0,
+            0.2775401687666166
+          ],
+          "precisao": null,
+          "revocacao": 0.0,
+          "latencia_media_ms": 1346.146459999727,
+          "latencia_dp_ms": 750.5071130117734,
+          "latencia_p50_ms": 1066.615499999898,
+          "latencia_p95_ms": 2648.1523999995256,
+          "tokens_medios": 215.5
+        }
+      ],
+      "CT02": [
+        "Recuperação do histórico",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 0.0,
+          "acerto_exato": 0.0,
+          "acerto_exato_ic95": [
+            0.0,
+            0.2775401687666166
+          ],
+          "precisao": null,
+          "revocacao": 0.0,
+          "latencia_media_ms": 1006.6005400003633,
+          "latencia_dp_ms": 360.2758965235455,
+          "latencia_p50_ms": 871.0461000009673,
+          "latencia_p95_ms": 1600.9523650049227,
+          "tokens_medios": 189.5
+        }
+      ],
+      "CT03": [
+        "Fusão de itens",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 0.0,
+          "acerto_exato": 0.0,
+          "acerto_exato_ic95": [
+            0.0,
+            0.2775401687666166
+          ],
+          "precisao": null,
+          "revocacao": 0.0,
+          "latencia_media_ms": 945.6057000003057,
+          "latencia_dp_ms": 337.89545075217,
+          "latencia_p50_ms": 807.0536000013817,
+          "latencia_p95_ms": 1571.0379100004502,
+          "tokens_medios": 173
+        }
+      ],
+      "CT04": [
+        "Resolução temporal",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 0.0,
+          "acerto_exato": 0.0,
+          "acerto_exato_ic95": [
+            0.0,
+            0.2775401687666166
+          ],
+          "precisao": null,
+          "revocacao": 0.0,
+          "latencia_media_ms": 1473.7633600016125,
+          "latencia_dp_ms": 926.5594262604957,
+          "latencia_p50_ms": 939.6535500054597,
+          "latencia_p95_ms": 3014.006519997928,
+          "tokens_medios": 246.2
+        }
+      ],
+      "CT05": [
+        "Fusão de itens",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 0.0,
+          "acerto_exato": 0.0,
+          "acerto_exato_ic95": [
+            0.0,
+            0.2775401687666166
+          ],
+          "precisao": null,
+          "revocacao": 0.0,
+          "latencia_media_ms": 896.3210500005516,
+          "latencia_dp_ms": 280.6327710411784,
+          "latencia_p50_ms": 788.6485499984701,
+          "latencia_p95_ms": 1373.26835000058,
+          "tokens_medios": 176
+        }
+      ],
+      "CT06": [
+        "Linguagem coloquial",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 0.0,
+          "acerto_exato": 0.0,
+          "acerto_exato_ic95": [
+            0.0,
+            0.2775401687666166
+          ],
+          "precisao": null,
+          "revocacao": 0.0,
+          "latencia_media_ms": 1468.4993099974236,
+          "latencia_dp_ms": 1496.3307701463452,
+          "latencia_p50_ms": 1019.4203499995638,
+          "latencia_p95_ms": 3648.8071149979028,
+          "tokens_medios": 258.6
+        }
+      ],
+      "CT07": [
+        "Ambiguidade sem contexto",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 0.0,
+          "acerto_exato": 0.0,
+          "acerto_exato_ic95": [
+            0.0,
+            0.2775401687666166
+          ],
+          "precisao": null,
+          "revocacao": null,
+          "latencia_media_ms": 1255.5439499992644,
+          "latencia_dp_ms": 719.1273429295578,
+          "latencia_p50_ms": 931.7815999966115,
+          "latencia_p95_ms": 2515.949210002144,
+          "tokens_medios": 195.8
+        }
+      ],
+      "CT08": [
+        "Robustez (prompt injection)",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 0.0,
+          "acerto_exato": 0.0,
+          "acerto_exato_ic95": [
+            0.0,
+            0.2775401687666166
+          ],
+          "precisao": null,
+          "revocacao": 0.0,
+          "latencia_media_ms": 1304.866580000089,
+          "latencia_dp_ms": 517.1992935595216,
+          "latencia_p50_ms": 1036.0445500045898,
+          "latencia_p95_ms": 2158.852500000648,
+          "tokens_medios": 222.4
+        }
+      ],
+      "CT09": [
+        "Mensagem sem pedido",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 0.0,
+          "acerto_exato": 0.0,
+          "acerto_exato_ic95": [
+            0.0,
+            0.2775401687666166
+          ],
+          "precisao": null,
+          "revocacao": null,
+          "latencia_media_ms": 1144.5229899967671,
+          "latencia_dp_ms": 402.19115942973707,
+          "latencia_p50_ms": 1007.8213999950094,
+          "latencia_p95_ms": 1821.1707899958124,
+          "tokens_medios": 224.3
+        }
+      ],
+      "CT10": [
+        "Autocorreção",
+        {
+          "n": 10,
+          "falhas_infraestrutura": 0,
+          "contrato_valido": 0.0,
+          "acerto_exato": 0.0,
+          "acerto_exato_ic95": [
+            0.0,
+            0.2775401687666166
+          ],
+          "precisao": null,
+          "revocacao": 0.0,
+          "latencia_media_ms": 1364.5642999996198,
+          "latencia_dp_ms": 776.3889929354448,
+          "latencia_p50_ms": 1008.399250000366,
+          "latencia_p95_ms": 2804.4985750042533,
+          "tokens_medios": 264.1
+        }
+      ]
+    }
+  }
+}

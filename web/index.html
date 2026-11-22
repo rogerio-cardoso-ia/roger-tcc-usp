@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador PoC TCC - Desambiguação Semântica de Pedidos (Gemini)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #0b0f17;
+            --bg-card: #131b26;
+            --bg-card-hover: #1b2636;
+            --border-subtle: #233044;
+            --primary: #25d366;
+            --primary-glow: rgba(37, 211, 102, 0.25);
+            --accent-blue: #38bdf8;
+            --accent-purple: #a855f7;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --wa-bg: #0c1317;
+            --wa-header: #202c33;
+            --wa-bubble-client: #005c4b;
+            --wa-bubble-client-text: #ffffff;
+            --wa-bubble-bot: #202c33;
+            --wa-bubble-bot-text: #ffffff;
+            --wa-input-bg: #2a3942;
+            --wa-input-text: #ffffff;
+            --json-bg: #090d13;
+            --json-text: #38bdf8;
+            --card-subtle-bg: rgba(0, 0, 0, 0.25);
+            --pipeline-step-bg: rgba(255, 255, 255, 0.02);
+            --order-preview-bg: linear-gradient(180deg, rgba(37, 211, 102, 0.06) 0%, rgba(0,0,0,0.2) 100%);
+            --base-font-size: 14.5px;
+        }
+
+        /* TEMA CLARO ACADÊMICO (Modo Impressão / Documento TCC) */
+        body.light-mode {
+            --bg-base: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f1f5f9;
+            --border-subtle: #cbd5e1;
+            --primary: #059669;
+            --primary-glow: rgba(5, 150, 105, 0.2);
+            --accent-blue: #0284c7;
+            --accent-purple: #7c3aed;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --wa-bg: #efeae2;
+            --wa-header: #f0f2f5;
+            --wa-bubble-client: #d9fdd3;
+            --wa-bubble-client-text: #111827;
+            --wa-bubble-bot: #ffffff;
+            --wa-bubble-bot-text: #111827;
+            --wa-input-bg: #ffffff;
+            --wa-input-text: #0f172a;
+            --json-bg: #f8fafc;
+            --json-text: #0f172a;
+            --card-subtle-bg: #f8fafc;
+            --pipeline-step-bg: #f8fafc;
+            --order-preview-bg: #f0fdf4;
+            --base-font-size: 15.5px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        html {
+            font-size: var(--base-font-size);
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.25s, color 0.25s;
+        }
+
+        /* Top Header */
+        header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: #000;
+            font-weight: 800;
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .brand-title h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .author-meta {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            text-align: right;
+        }
+
+        /* Main Workspace Grid */
+        main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 380px 1fr 420px;
+            gap: 1.5rem;
+            padding: 1.5rem 2rem;
+            max-width: 1800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        @media (max-width: 1280px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .column-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            padding: 1rem 1.25rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-header h2 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preset-badge {
+            font-size: 0.75rem;
+            color: var(--accent-blue);
+            background: rgba(56, 189, 248, 0.1);
+            padding: 2px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        /* Coluna 1: WhatsApp Simulador */
+        .wa-container {
+            background-color: var(--wa-bg);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-image: radial-gradient(rgba(100, 116, 139, 0.25) 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+
+        .wa-topbar {
+            background: var(--wa-header);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .wa-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #0284c7;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .wa-info {
+            line-height: 1.25;
+        }
+
+        .wa-info .name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .wa-info .status {
+            font-size: 0.8rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+            max-height: 480px;
+        }
+
+        .bubble {
+            max-width: 82%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            position: relative;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+            line-height: 1.45;
+        }
+
+        .bubble.client {
+            background: var(--wa-bubble-client);
+            color: var(--wa-bubble-client-text);
+            align-self: flex-end;
+            border-top-right-radius: 2px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .bubble.bot {
+            background: var(--wa-bubble-bot);
+            color: var(--wa-bubble-bot-text);
+            align-self: flex-start;
+            border-top-left-radius: 2px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .bubble .time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .chat-input-box {
+            padding: 12px 16px;
+            background: var(--wa-header);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .chat-input-box input {
+            flex: 1;
+            background: var(--wa-input-bg);
+            border: 1px solid var(--border-subtle);
+            outline: none;
+            color: var(--wa-input-text);
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .chat-input-box button {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chat-input-box button:hover {
+            opacity: 0.92;
+            transform: scale(1.02);
+        }
+
+        /* Quick Scenarios Buttons */
+        .scenarios-box {
+            padding: 14px;
+            background: var(--card-subtle-bg);
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .scenarios-box span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+        }
+
+        .btn-scenario {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+        }
+
+        .btn-scenario:hover {
+            border-color: var(--primary);
+            background: rgba(37, 211, 102, 0.08);
+        }
+
+        .btn-scenario b {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Coluna 2: Orquestrador / Swimlane / Histórico */
+        .middle-panel {
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            overflow-y: auto;
+        }
+
+        .historico-section {
+            background: var(--card-subtle-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 1.1rem;
+        }
+
+        .historico-section h3 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tags-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag-item {
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--accent-blue);
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .pipeline-stepper {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .pipeline-step {
+            background: var(--pipeline-step-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.3s;
+        }
+
+        .pipeline-step.active {
+            border-color: var(--accent-blue);
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .pipeline-step.completed {
+            border-color: var(--primary);
+            background: rgba(37, 211, 102, 0.08);
+        }
+
+        .step-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg-card-hover);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .pipeline-step.completed .step-icon {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        .step-details h4 {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .step-details p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Coluna 3: Painel do Comerciante + Inspeção de JSON */
+        .right-panel {
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            overflow-y: auto;
+        }
+
+        .order-preview {
+            background: var(--order-preview-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+
+        .order-preview h3 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        .order-table th {
+            text-align: left;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-subtle);
+            letter-spacing: 0.03em;
+        }
+
+        .order-table td {
+            padding: 12px 0;
+            font-size: 0.92rem;
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-main);
+        }
+
+        .badge-qty {
+            background: var(--accent-blue);
+            color: #ffffff;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .json-viewer {
+            background: var(--json-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 14px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            color: var(--json-text);
+            overflow-x: auto;
+            max-height: 230px;
+        }
+
+        .loading-pulse {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            animation: pulse 1.2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.5; }
+            50% { transform: scale(1.3); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.5; }
+        }
+
+        /* Toggle Button & Print Controls */
+        .theme-toggle-btn {
+            background: var(--bg-card-hover);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        /* Controles de visualização de módulos para captura de tela do TCC */
+        .view-controls {
+            display: flex;
+            align-items: center;
+            background: var(--card-subtle-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .view-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .view-btn:hover {
+            color: var(--text-main);
+        }
+
+        .view-btn.active {
+            background: var(--bg-card);
+            color: var(--primary);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            font-weight: 700;
+        }
+
+        /* Modos de isolamento para captura acadêmica de figuras */
+        main.focus-cliente #modulo-orquestrador,
+        main.focus-cliente #modulo-lojista {
+            display: none !important;
+        }
+        main.focus-cliente {
+            grid-template-columns: minmax(360px, 480px);
+            justify-content: center;
+        }
+
+        main.focus-lojista #modulo-cliente,
+        main.focus-lojista #modulo-orquestrador {
+            display: none !important;
+        }
+        main.focus-lojista {
+            grid-template-columns: minmax(400px, 600px);
+            justify-content: center;
+        }
+
+        main.focus-inspecao #modulo-cliente,
+        main.focus-inspecao #modulo-lojista {
+            display: none !important;
+        }
+        main.focus-inspecao {
+            grid-template-columns: minmax(500px, 750px);
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Cabeçalho -->
+    <header>
+        <div class="brand-title">
+            <span class="brand-badge">PoC Live Demo</span>
+            <h1>Desambiguação Semântica de Pedidos com IA Generativa</h1>
+        </div>
+        <div style="display: flex; align-items: center; gap: 14px;">
+            <div class="view-controls" title="Isolar módulo para captura de tela acadêmica no Word/TCC">
+                <button type="button" class="view-btn active" id="btnViewAll" onclick="setFocusView('all')">Visão Panorâmica</button>
+                <button type="button" class="view-btn" id="btnViewCliente" onclick="setFocusView('cliente')">Figura X: WhatsApp</button>
+                <button type="button" class="view-btn" id="btnViewLojista" onclick="setFocusView('lojista')">Figura Y: Lojista</button>
+                <button type="button" class="view-btn" id="btnViewInspecao" onclick="setFocusView('inspecao')">Figura Z: Inspeção/JSON</button>
+            </div>
+            <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Alternar entre modo escuro e modo claro para impressão de TCC">
+                <span id="themeIcon">☀️</span> <span id="themeLabel">Modo Claro (TCC)</span>
+            </button>
+            <div class="author-meta">
+                <strong>TCC - MBA em Engenharia de Software</strong> (Claretiano)<br>
+                <span>Autor: Rogerio C. Oliveira | Orientador: Prof. Dr. Alexandre L. Rangel</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Grade Principal de Simulação -->
+    <main>
+
+        <!-- COLUNA 1: Interface Conversacional (WhatsApp) -->
+        <section class="column-card" id="modulo-cliente">
+            <div class="card-header">
+                <h2>📱 Canal do Cliente (WhatsApp)</h2>
+                <span class="preset-badge">Módulo de Entrada</span>
+            </div>
+
+            <div class="wa-container">
+                <div class="wa-topbar">
+                    <div class="wa-avatar">RC</div>
+                    <div class="wa-info">
+                        <div class="name">Cliente Frequente (Rogerio)</div>
+                        <div class="status">● Online</div>
+                    </div>
+                </div>
+
+                <div class="chat-body" id="chatMessages">
+                    <div class="bubble bot">
+                        Olá! Bem-vindo ao Mercado Central. Como posso ajudar com o seu pedido hoje?
+                        <div class="time">Agora</div>
+                    </div>
+                </div>
+
+                <form class="chat-input-box" id="chatForm">
+                    <input type="text" id="userInput" placeholder="Digite uma mensagem informal..." autocomplete="off">
+                    <button type="submit" id="btnSubmit">Enviar</button>
+                </form>
+
+                <!-- Atalhos dos Casos de Teste Avaliados -->
+                <div class="scenarios-box">
+                    <span>⚡ Cenários de Teste do TCC:</span>
+                    <button class="btn-scenario" type="button" onclick="carregarCenario(1)">
+                        <span><b>CT01:</b> Compra do mês</span>
+                        <span>"Quero fazer a compra do mês."</span>
+                    </button>
+                    <button class="btn-scenario" type="button" onclick="carregarCenario(2)">
+                        <span><b>CT02:</b> Elipse Temporal</span>
+                        <span>"Manda o mesmo de ontem por favor."</span>
+                    </button>
+                    <button class="btn-scenario" type="button" onclick="carregarCenario(3)">
+                        <span><b>CT03:</b> Fusão de Itens</span>
+                        <span>"Quero 3 pães e o de sempre."</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUNA 2: Orquestrador de Contexto e Pipeline (Swimlane) -->
+        <section class="column-card" id="modulo-orquestrador">
+            <div class="card-header">
+                <h2>⚡ Orquestrador Contextual & IA</h2>
+                <span class="preset-badge" id="modelBadge">Gemini 3.5 Flash Lite</span>
+            </div>
+
+            <div class="middle-panel">
+                <!-- Contexto Ativo (Histórico no Banco de Dados) -->
+                <div class="historico-section">
+                    <h3>
+                        <span>🗄️ Histórico Transacional (MySQL)</span>
+                        <small style="font-size:0.7rem; color:var(--text-muted);">Injetado no Prompt</small>
+                    </h3>
+                    <div class="tags-list" id="historicoTags">
+                        <span class="tag-item">1kg arroz</span>
+                        <span class="tag-item">500g feijão</span>
+                        <span class="tag-item">1 óleo</span>
+                    </div>
+                </div>
+
+                <!-- Pipeline de Execução (Raias) -->
+                <div class="pipeline-stepper">
+                    <div class="pipeline-step completed" id="step1">
+                        <div class="step-icon">1</div>
+                        <div class="step-details">
+                            <h4>Recepção da Mensagem & Webhook</h4>
+                            <p>API Gateway valida carga útil e remetente</p>
+                        </div>
+                    </div>
+
+                    <div class="pipeline-step completed" id="step2">
+                        <div class="step-icon">2</div>
+                        <div class="step-details">
+                            <h4>Busca no Catálogo & Histórico Recorrente</h4>
+                            <p>Contextualização de compras anteriores persistidas</p>
+                        </div>
+                    </div>
+
+                    <div class="pipeline-step active" id="step3">
+                        <div class="step-icon">3</div>
+                        <div class="step-details">
+                            <h4>Inferência do Gemini com Prompt Blindado</h4>
+                            <p>Desambiguação e extração garantida por schema Pydantic</p>
+                        </div>
+                    </div>
+
+                    <div class="pipeline-step" id="step4">
+                        <div class="step-icon">4</div>
+                        <div class="step-details">
+                            <h4>Persistência Relacional & WebSocket</h4>
+                            <p>Notificação instantânea para o painel do lojista</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inspeção do JSON Estruturado Garantido -->
+                <div>
+                    <h3 style="font-size:0.85rem; font-weight:700; color:var(--accent-purple); margin-bottom:8px;">
+                        📄 Contrato Formal de Saída (Structured Output)
+                    </h3>
+                    <pre class="json-viewer" id="jsonViewer">// O JSON validado pelo Pydantic aparecerá aqui...</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUNA 3: Painel do Comerciante (Backoffice) -->
+        <section class="column-card" id="modulo-lojista">
+            <div class="card-header">
+                <h2>🏪 Painel do Lojista (Recepção)</h2>
+                <span class="preset-badge" id="wsStatus" title="Canal WebSocket do BFF (/ws/painel)" style="background:rgba(37,211,102,0.1); color:var(--primary); border-color:rgba(37,211,102,0.3);">
+                    WebSocket: conectando…
+                </span>
+            </div>
+
+            <div class="right-panel">
+                <div class="order-preview">
+                    <h3>
+                        <span>📦 Pedido Sintetizado</span>
+                        <span id="orderStatus" style="font-size:0.75rem; color:var(--text-muted);">Aguardando...</span>
+                    </h3>
+
+                    <table class="order-table">
+                        <thead>
+                            <tr>
+                                <th>ITEM COMERCIAL</th>
+                                <th style="text-align: right;">QUANTIDADE / MEDIDA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orderTableBody">
+                            <tr>
+                                <td colspan="2" style="text-align: center; color: var(--text-muted); padding: 20px 0;">
+                                    Nenhum pedido processado no momento.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1rem;">
+                    <h4 style="font-size:0.85rem; font-weight:700; margin-bottom:8px;">✅ Conclusão da PoC no Teste</h4>
+                    <p id="pocVerdict" style="font-size:0.8rem; color:var(--text-muted); line-height: 1.5;">
+                        Envie uma mensagem ou selecione um dos cenários pré-configurados para observar a desambiguação em tempo real.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Cenários oficiais avaliados na Tabela 1 do TCC
+        const cenarios = {
+            1: {
+                nome: "CT01: Compra do Mês",
+                mensagem: "Quero fazer a compra do mês.",
+                historico: ["1kg arroz", "500g feijão", "1 óleo"]
+            },
+            2: {
+                nome: "CT02: Elipse Temporal (O mesmo de ontem)",
+                mensagem: "Manda o mesmo de ontem por favor.",
+                historico: ["2 pães de sal", "100g de queijo"]
+            },
+            3: {
+                nome: "CT03: Fusão de Itens",
+                mensagem: "Quero 3 pães e o de sempre.",
+                historico: ["1 leite integral"]
+            }
+        };
+
+        let historicoAtual = ["1kg arroz", "500g feijão", "1 óleo"];
+
+        // Todo texto vindo do usuário ou do modelo passa por aqui antes de ir para o HTML.
+        function escaparHtml(texto) {
+            const div = document.createElement("div");
+            div.textContent = String(texto ?? "");
+            return div.innerHTML;
+        }
+
+        function atualizarHistoricoTags(lista) {
+            historicoAtual = lista;
+            const container = document.getElementById("historicoTags");
+            container.innerHTML = lista.map(item => `<span class="tag-item">${escaparHtml(item)}</span>`).join("");
+        }
+
+        // Painel do lojista alimentado por push do BFF via WebSocket (sem polling).
+        let painelSocket = null;
+        let tentativasWs = 0;
+
+        function renderizarPainel(pedido, latenciaMs) {
+            const tbody = document.getElementById("orderTableBody");
+            tbody.innerHTML = pedido.length
+                ? pedido.map(p => `
+                    <tr>
+                        <td><strong>${escaparHtml(p.item)}</strong></td>
+                        <td style="text-align: right;"><span class="badge-qty">${escaparHtml(p.quantidade)}</span></td>
+                    </tr>`).join("")
+                : `<tr><td colspan="2" style="text-align:center; color:var(--text-muted); padding:20px 0;">
+                       Nenhum item identificado na mensagem.</td></tr>`;
+            const tempo = latenciaMs != null ? ` em ${Math.round(latenciaMs)} ms` : "";
+            document.getElementById("orderStatus").innerText = `✅ Recebido (${pedido.length} itens${tempo})`;
+            document.getElementById("step4").className = "pipeline-step completed";
+        }
+
+        function conectarPainel() {
+            const status = document.getElementById("wsStatus");
+            const protocolo = location.protocol === "https:" ? "wss" : "ws";
+            painelSocket = new WebSocket(`${protocolo}://${location.host}/ws/painel`);
+            painelSocket.onopen = () => { tentativasWs = 0; status.innerText = "WebSocket: conectado"; };
+            painelSocket.onclose = () => {
+                // Em hospedagem serverless (ex.: Vercel) o WebSocket pode não estar disponível:
+                // após algumas tentativas, o painel segue atualizado pela resposta HTTP.
+                if (++tentativasWs >= 3) {
+                    status.innerText = "Modo HTTP (sem WebSocket)";
+                    return;
+                }
+                status.innerText = "WebSocket: reconectando…";
+                setTimeout(conectarPainel, 2000);
+            };
+            painelSocket.onmessage = (event) => {
+                const evento = JSON.parse(event.data);
+                if (evento.tipo === "pedido_recebido") {
+                    renderizarPainel(evento.pedido.pedido, evento.latencia_ms);
+                }
+            };
+        }
+        conectarPainel();
+
+        function carregarCenario(id) {
+            const c = cenarios[id];
+            if (!c) return;
+            document.getElementById("userInput").value = c.mensagem;
+            atualizarHistoricoTags(c.historico);
+            enviarMensagem(c.mensagem, c.historico);
+        }
+
+        document.getElementById("chatForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const input = document.getElementById("userInput");
+            const texto = input.value.trim();
+            if (!texto) return;
+            input.value = "";
+            enviarMensagem(texto, historicoAtual);
+        });
+
+        function appendMessage(sender, text) {
+            const chat = document.getElementById("chatMessages");
+            const bubble = document.createElement("div");
+            bubble.className = `bubble ${sender}`;
+            bubble.innerHTML = `${text}<div class="time">Agora</div>`;
+            chat.appendChild(bubble);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        async function enviarMensagem(mensagem, historico) {
+            appendMessage("client", escaparHtml(mensagem));
+            
+            // UI Feedback
+            document.getElementById("orderStatus").innerHTML = `<span class="loading-pulse"></span> Processando no Gemini...`;
+            document.getElementById("step3").className = "pipeline-step active";
+            document.getElementById("step4").className = "pipeline-step";
+            document.getElementById("jsonViewer").innerText = "// Aguardando inferência da IA...";
+
+            try {
+                const response = await fetch("/api/processar", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        mensagem_cliente: mensagem,
+                        historico_compras: historico
+                    })
+                });
+
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.detail || "Erro no processamento");
+                }
+
+                const data = await response.json();
+                const pedido = data.pedido_estruturado.pedido;
+
+                // Atualizar Modelo
+                document.getElementById("modelBadge").innerText = data.modelo_usado;
+
+                // Renderizar JSON
+                document.getElementById("jsonViewer").innerText = JSON.stringify(data.pedido_estruturado, null, 2);
+                document.getElementById("step3").className = "pipeline-step completed";
+
+                // O painel normalmente é atualizado pelo push do WebSocket; sem conexão, usa a resposta HTTP.
+                if (!painelSocket || painelSocket.readyState !== WebSocket.OPEN) {
+                    renderizarPainel(pedido, data.metricas.latencia_ms);
+                }
+
+                // Mensagem Bot
+                if (pedido.length) {
+                    const resumoItens = pedido.map(i => `${escaparHtml(i.quantidade)} de ${escaparHtml(i.item)}`).join(", ");
+                    appendMessage("bot", `Perfeito! Entendi seu pedido: <b>${resumoItens}</b>. Já enviamos para o lojista preparar.`);
+                } else {
+                    appendMessage("bot", "Não identifiquei itens na sua mensagem. Pode me dizer o que deseja?");
+                }
+
+                const m = data.metricas;
+                document.getElementById("pocVerdict").innerHTML = `
+                    <strong style="color:var(--primary);">Pedido estruturado com ${pedido.length} itens.</strong><br>
+                    Latência: ${Math.round(m.latencia_ms)} ms · Tokens: ${m.tokens_total ?? "-"}
+                    (entrada ${m.tokens_entrada ?? "-"}, saída ${m.tokens_saida ?? "-"}) · Modelo: ${escaparHtml(data.modelo_usado)}
+                `;
+
+            } catch (err) {
+                document.getElementById("orderStatus").innerText = `❌ Erro`;
+                document.getElementById("jsonViewer").innerText = `Erro: ${err.message}`;
+                appendMessage("bot", `Desculpe, ocorreu uma instabilidade ao conectar com o serviço de IA: ${escaparHtml(err.message)}`);
+            }
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const isLight = body.classList.toggle("light-mode");
+            const icon = document.getElementById("themeIcon");
+            const label = document.getElementById("themeLabel");
+
+            if (isLight) {
+                icon.innerText = "🌙";
+                label.innerText = "Modo Escuro";
+                localStorage.setItem("tcc_theme", "light");
+            } else {
+                icon.innerText = "☀️";
+                label.innerText = "Modo Claro (TCC)";
+                localStorage.setItem("tcc_theme", "dark");
+            }
+        }
+
+        function setFocusView(view) {
+            const main = document.querySelector("main");
+            main.classList.remove("focus-cliente", "focus-lojista", "focus-inspecao");
+
+            document.querySelectorAll(".view-btn").forEach(btn => btn.classList.remove("active"));
+
+            if (view === "cliente") {
+                main.classList.add("focus-cliente");
+                document.getElementById("btnViewCliente").classList.add("active");
+            } else if (view === "lojista") {
+                main.classList.add("focus-lojista");
+                document.getElementById("btnViewLojista").classList.add("active");
+            } else if (view === "inspecao") {
+                main.classList.add("focus-inspecao");
+                document.getElementById("btnViewInspecao").classList.add("active");
+            } else {
+                document.getElementById("btnViewAll").classList.add("active");
+            }
+        }
+
+        // Carrega tema salvo ou padrão claro para impressão acadêmica otimizada
+        (function initTheme() {
+            const savedTheme = localStorage.getItem("tcc_theme");
+            // Se o usuário já selecionou dark previamente respeita, senão inicia no tema claro ideal para capturas
+            if (savedTheme === "dark") {
+                document.body.classList.remove("light-mode");
+                document.getElementById("themeIcon").innerText = "☀️";
+                document.getElementById("themeLabel").innerText = "Modo Claro (TCC)";
+            } else {
+                document.body.classList.add("light-mode");
+                document.getElementById("themeIcon").innerText = "🌙";
+                document.getElementById("themeLabel").innerText = "Modo Escuro";
+            }
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+[project]
+name = "assistente-pedidos-tcc"
+version = "2.0.0"
+description = "PoC do TCC: assistente conversacional que converte mensagens informais em pedidos estruturados"
+authors = [{ name = "Rogério Cardoso de Oliveira" }]
+requires-python = ">=3.11"
+dependencies = [
+    "google-genai>=2.0.0",
+    "pydantic>=2.6",
+    "pydantic-settings>=2.2",
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.28.0",
+]
+
+[tool.vercel]
+# Deploy na Vercel: o app FastAPI fica em app_server.py (variável "app").
+entrypoint = "app_server:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-m 'not integracao'"
+markers = ["integracao: testes que chamam a API real do Gemini (custo e não determinismo)"]
+
+[tool.coverage.run]
+source = ["pedidos", "experimentos"]
+omit = ["experimentos/benchmark.py"]

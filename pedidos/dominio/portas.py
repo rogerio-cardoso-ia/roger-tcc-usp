@@ -1,0 +1,30 @@
+"""Portas do hexágono: as interfaces que o núcleo exige do mundo externo.
+
+Qualquer provedor de IA, banco de dados ou canal de notificação pode ser conectado
+ao núcleo, desde que implemente estas interfaces. O núcleo nunca importa os adaptadores.
+"""
+
+from collections.abc import Sequence
+from typing import Any, Protocol
+
+from pedidos.dominio.modelos import PedidoEstruturado, ResultadoInterpretacao
+
+
+class InterpretadorDePedidos(Protocol):
+    """Porta de saída para o serviço de IA que interpreta a mensagem do cliente."""
+
+    async def interpretar(self, mensagem: str, historico: Sequence[str]) -> ResultadoInterpretacao: ...
+
+
+class RepositorioDeClientes(Protocol):
+    """Porta de saída para a persistência (no sistema completo, o microsserviço MySQL)."""
+
+    async def obter_historico(self, cliente_id: str) -> list[str]: ...
+
+    async def salvar_pedido(self, cliente_id: str, pedido: PedidoEstruturado) -> None: ...
+
+
+class NotificadorDePedidos(Protocol):
+    """Porta de saída para avisar o painel do comerciante (no sistema completo, o BFF)."""
+
+    async def publicar(self, evento: dict[str, Any]) -> None: ...

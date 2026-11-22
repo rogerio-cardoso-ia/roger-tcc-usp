@@ -1,0 +1,20 @@
+# Segredos
+.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Artefatos
+*.zip
+~$*.docx
+
+# Documentos do TCC (versões de trabalho ficam só na máquina local)
+Rogerio-Cardoso-TCC-*
+
+# Configuração local do Claude Code e da Vercel CLI
+.claude/
+.vercel/
