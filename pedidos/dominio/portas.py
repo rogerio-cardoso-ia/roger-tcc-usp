@@ -7,7 +7,7 @@ ao núcleo, desde que implemente estas interfaces. O núcleo nunca importa os ad
 from collections.abc import Sequence
 from typing import Any, Protocol
 
-from pedidos.dominio.modelos import PedidoEstruturado, ResultadoInterpretacao
+from pedidos.dominio.modelos import ContextoMensagem, PedidoEstruturado, ResultadoInterpretacao
 
 
 class InterpretadorDePedidos(Protocol):
@@ -21,7 +21,15 @@ class RepositorioDeClientes(Protocol):
 
     async def obter_historico(self, cliente_id: str) -> list[str]: ...
 
-    async def salvar_pedido(self, cliente_id: str, pedido: PedidoEstruturado) -> None: ...
+    async def salvar_pedido(
+        self,
+        cliente_id: str,
+        pedido: PedidoEstruturado,
+        mensagem: str = "",
+        contexto: ContextoMensagem | None = None,
+    ) -> None:
+        """Persiste o pedido. ``mensagem`` chega já mascarada; reentregas devem ser ignoradas."""
+        ...
 
 
 class NotificadorDePedidos(Protocol):

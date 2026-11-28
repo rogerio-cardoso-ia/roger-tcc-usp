@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#059669">
+    <title>PDV · Pedidos</title>
+    <style>
+        :root {
+            --bg: #f4f6f8; --card: #fff; --borda: #dfe3e8; --texto: #0f172a; --suave: #5b6675;
+            --verde: #059669; --verde-claro: #d1fae5; --azul: #0284c7; --azul-claro: #e0f2fe;
+            --ambar: #b45309; --ambar-claro: #fef3c7; --cinza-claro: #eef1f4; --vermelho: #b91c1c;
+            --raio: 12px;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--texto); }
+        button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--borda); background: var(--card); padding: 8px 14px; min-height: 40px; }
+        button.primario { background: var(--verde); color: #fff; border-color: var(--verde); font-weight: 600; }
+        button:disabled { opacity: .55; cursor: default; }
+        input { font: inherit; width: 100%; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 8px; min-height: 44px; }
+        label { display: block; font-weight: 600; margin: 14px 0 6px; }
+        .oculto { display: none !important; }
+
+        /* Login */
+        #telaLogin { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+        .caixa-login { background: var(--card); border: 1px solid var(--borda); border-radius: var(--raio); padding: 28px; width: 100%; max-width: 380px; }
+        .caixa-login h1 { margin: 0 0 4px; font-size: 22px; }
+        .caixa-login p { margin: 0; color: var(--suave); }
+        .caixa-login button { width: 100%; margin-top: 20px; }
+        .erro { color: var(--vermelho); margin-top: 12px; min-height: 1.4em; }
+
+        /* Topo */
+        header { position: sticky; top: 0; z-index: 2; background: var(--card); border-bottom: 1px solid var(--borda); padding: 12px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        header h1 { font-size: 18px; margin: 0; flex: 1 1 auto; }
+        .ao-vivo { font-size: 13px; color: var(--suave); display: flex; align-items: center; gap: 6px; }
+        .ao-vivo::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #9ca3af; }
+        .ao-vivo.on::before { background: var(--verde); box-shadow: 0 0 0 3px var(--verde-claro); }
+
+        /* Filtros */
+        nav { display: flex; gap: 8px; padding: 12px 16px 0; overflow-x: auto; }
+        nav button { white-space: nowrap; }
+        nav button[aria-pressed="true"] { background: var(--texto); color: #fff; border-color: var(--texto); }
+        .contador { display: inline-block; min-width: 22px; padding: 0 6px; margin-left: 4px; border-radius: 99px; background: var(--cinza-claro); color: var(--texto); font-size: 12px; font-weight: 700; }
+        nav button[aria-pressed="true"] .contador { background: rgba(255,255,255,.2); color: #fff; }
+
+        /* Lista */
+        main { padding: 12px 16px 40px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+        .vazio { grid-column: 1 / -1; text-align: center; color: var(--suave); padding: 48px 12px; }
+        .pedido { background: var(--card); border: 1px solid var(--borda); border-radius: var(--raio); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .pedido.chegou { animation: chegou 2.4s ease-out; }
+        @keyframes chegou { 0% { box-shadow: 0 0 0 4px var(--verde); } 100% { box-shadow: 0 0 0 0 transparent; } }
+        .linha { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+        .cliente { font-weight: 700; }
+        .hora { color: var(--suave); font-size: 13px; }
+        .etiquetas { display: flex; gap: 6px; flex-wrap: wrap; }
+        .etiqueta { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--cinza-claro); }
+        .st-novo { background: var(--ambar-claro); color: var(--ambar); }
+        .st-confirmado { background: var(--azul-claro); color: var(--azul); }
+        .st-entregue { background: var(--verde-claro); color: var(--verde); }
+        .st-cancelado { background: #fee2e2; color: var(--vermelho); }
+        .itens { margin: 0; padding-left: 18px; }
+        .itens li { margin: 2px 0; }
+        .mensagem { color: var(--suave); font-size: 13px; font-style: italic; border-left: 3px solid var(--borda); padding-left: 8px; margin: 0; overflow-wrap: anywhere; }
+        .acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+        .acoes button { flex: 1 1 auto; }
+
+        @media (max-width: 480px) { main { grid-template-columns: 1fr; } header h1 { font-size: 16px; } }
+    </style>
+</head>
+<body>
+    <!-- Login do lojista (Supabase Auth: e-mail e senha) -->
+    <section id="telaLogin">
+        <form class="caixa-login" id="formLogin" novalidate>
+            <h1>PDV de pedidos</h1>
+            <p>Entre para ver os pedidos que chegam pelo WhatsApp e pelo chat.</p>
+            <label for="email">E-mail</label>
+            <input id="email" type="email" autocomplete="username" required>
+            <label for="senha">Senha</label>
+            <input id="senha" type="password" autocomplete="current-password" required>
+            <button class="primario" type="submit" id="botaoEntrar">Entrar</button>
+            <div class="erro" id="erroLogin" role="alert"></div>
+        </form>
+    </section>
+
+    <!-- Painel -->
+    <section id="telaPainel" class="oculto">
+        <header>
+            <h1 id="nomeLoja">Pedidos</h1>
+            <span class="ao-vivo" id="aoVivo">conectando…</span>
+            <button type="button" id="botaoSom" aria-pressed="true">🔔 Som ligado</button>
+            <button type="button" id="botaoSair">Sair</button>
+        </header>
+        <nav aria-label="Filtrar pedidos">
+            <button type="button" data-filtro="novo" aria-pressed="true">Novos <span class="contador" data-cont="novo">0</span></button>
+            <button type="button" data-filtro="confirmado" aria-pressed="false">Em preparo <span class="contador" data-cont="confirmado">0</span></button>
+            <button type="button" data-filtro="entregue" aria-pressed="false">Entregues <span class="contador" data-cont="entregue">0</span></button>
+            <button type="button" data-filtro="todos" aria-pressed="false">Todos <span class="contador" data-cont="todos">0</span></button>
+        </nav>
+        <main id="lista" aria-live="polite"></main>
+    </section>
+
+    <script type="module">
+        import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+        const CANAIS = { whatsapp: "WhatsApp", web: "Chat web", simulador: "Simulador" };
+        const STATUS = { novo: "Novo", confirmado: "Em preparo", entregue: "Entregue", cancelado: "Cancelado" };
+        const PROXIMO = {
+            novo: [["confirmado", "Confirmar", true], ["cancelado", "Cancelar", false]],
+            confirmado: [["entregue", "Marcar entregue", true], ["cancelado", "Cancelar", false]],
+            entregue: [], cancelado: [],
+        };
+
+        const $ = (id) => document.getElementById(id);
+        const pedidos = new Map();
+        let filtro = "novo";
+        let somLigado = true;
+        let lojaId = null;
+        let naoVistos = 0;
+
+        const config = await (await fetch("/api/config-publica")).json();
+        if (!config.supabase_url || !config.supabase_publishable_key) {
+            $("erroLogin").textContent = "Servidor sem SUPABASE_URL/SUPABASE_PUBLISHABLE_KEY configurados.";
+        }
+        const supabase = createClient(config.supabase_url, config.supabase_publishable_key);
+
+        // ---- Login ---------------------------------------------------------
+        $("formLogin").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            $("botaoEntrar").disabled = true;
+            $("erroLogin").textContent = "";
+            const { error } = await supabase.auth.signInWithPassword({
+                email: $("email").value.trim(), password: $("senha").value,
+            });
+            $("botaoEntrar").disabled = false;
+            if (error) $("erroLogin").textContent = "E-mail ou senha inválidos.";
+        });
+        $("botaoSair").addEventListener("click", () => supabase.auth.signOut());
+
+        supabase.auth.onAuthStateChange((evento, sessao) => {
+            // setTimeout: o supabase-js não recomenda chamar a API dentro deste callback.
+            if (sessao) { if (!lojaId) setTimeout(iniciarPainel, 0); }
+            else { lojaId = null; pedidos.clear(); supabase.removeAllChannels(); mostrar("telaLogin"); }
+        });
+
+        function mostrar(tela) {
+            $("telaLogin").classList.toggle("oculto", tela !== "telaLogin");
+            $("telaPainel").classList.toggle("oculto", tela !== "telaPainel");
+        }
+
+        // ---- Painel --------------------------------------------------------
+        // Leituras por visita: 1 (loja) + 1 (últimos 100 pedidos). Depois, só eventos do Realtime.
+        async function iniciarPainel() {
+            const { data: lojas, error } = await supabase.from("lojas").select("id, nome").limit(1);
+            if (error || !lojas?.length) {
+                $("erroLogin").textContent = "Seu usuário não está vinculado a nenhuma loja.";
+                await supabase.auth.signOut();
+                return;
+            }
+            lojaId = lojas[0].id;
+            $("nomeLoja").textContent = lojas[0].nome;
+            mostrar("telaPainel");
+            pedirPermissaoDeNotificacao();
+
+            const { data } = await supabase.from("pedidos")
+                .select("id, canal, mensagem, itens, status, criado_em, clientes(nome, chave)")
+                .eq("loja_id", lojaId).order("criado_em", { ascending: false }).limit(100);
+            (data || []).forEach((p) => pedidos.set(p.id, p));
+            desenhar();
+            assinarRealtime();
+        }
+
+        function assinarRealtime() {
+            supabase.channel("pedidos-loja")
+                .on("postgres_changes",
+                    { event: "*", schema: "public", table: "pedidos", filter: `loja_id=eq.${lojaId}` },
+                    async ({ eventType, new: linha }) => {
+                        if (eventType === "INSERT") {
+                            // O evento não traz o join com clientes: busca a linha completa.
+                            const { data } = await supabase.from("pedidos")
+                                .select("id, canal, mensagem, itens, status, criado_em, clientes(nome, chave)")
+                                .eq("id", linha.id).single();
+                            if (!data) return;
+                            pedidos.set(data.id, data);
+                            desenhar(data.id);
+                            avisarNovoPedido(data);
+                        } else if (eventType === "UPDATE" && pedidos.has(linha.id)) {
+                            pedidos.set(linha.id, { ...pedidos.get(linha.id), status: linha.status });
+                            desenhar();
+                        }
+                    })
+                .subscribe((estado) => {
+                    const on = estado === "SUBSCRIBED";
+                    $("aoVivo").classList.toggle("on", on);
+                    $("aoVivo").textContent = on ? "ao vivo" : "reconectando…";
+                });
+        }
+
+        async function mudarStatus(id, status, botao) {
+            botao.disabled = true;
+            const { error } = await supabase.from("pedidos").update({ status }).eq("id", id);
+            if (error) { botao.disabled = false; alertaInline(id, "Não foi possível atualizar."); return; }
+            pedidos.set(id, { ...pedidos.get(id), status });
+            desenhar();
+        }
+
+        // ---- Desenho (sempre com textContent: a mensagem vem do cliente) ----
+        function el(tag, classe, texto) {
+            const n = document.createElement(tag);
+            if (classe) n.className = classe;
+            if (texto !== undefined) n.textContent = texto;
+            return n;
+        }
+
+        function desenhar(destacarId) {
+            const todos = [...pedidos.values()].sort((a, b) => b.criado_em.localeCompare(a.criado_em));
+            for (const s of ["novo", "confirmado", "entregue"]) {
+                document.querySelector(`[data-cont="${s}"]`).textContent = todos.filter((p) => p.status === s).length;
+            }
+            document.querySelector('[data-cont="todos"]').textContent = todos.length;
+
+            const visiveis = filtro === "todos" ? todos : todos.filter((p) => p.status === filtro);
+            const lista = $("lista");
+            lista.replaceChildren();
+            if (!visiveis.length) {
+                lista.append(el("p", "vazio", filtro === "novo"
+                    ? "Nenhum pedido novo. Quando um cliente mandar mensagem, ele aparece aqui na hora."
+                    : "Nada por aqui."));
+                return;
+            }
+            for (const p of visiveis) lista.append(cartao(p, p.id === destacarId));
+        }
+
+        function cartao(p, destacar) {
+            const c = el("article", "pedido" + (destacar ? " chegou" : ""));
+            c.id = `pedido-${p.id}`;
+            const topo = el("div", "linha");
+            topo.append(el("span", "cliente", p.clientes?.nome || p.clientes?.chave || "Cliente"),
+                el("span", "hora", new Date(p.criado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })));
+            const etiquetas = el("div", "etiquetas");
+            etiquetas.append(el("span", `etiqueta st-${p.status}`, STATUS[p.status] || p.status),
+                el("span", "etiqueta", CANAIS[p.canal] || p.canal));
+            const itens = el("ul", "itens");
+            if (p.itens?.length) p.itens.forEach((i) => itens.append(el("li", "", `${i.quantidade} ${i.item}`.trim())));
+            else itens.append(el("li", "", "Sem itens identificados"));
+            c.append(topo, etiquetas, itens);
+            if (p.mensagem) c.append(el("p", "mensagem", `“${p.mensagem}”`));
+            const acoes = el("div", "acoes");
+            for (const [status, rotulo, primario] of PROXIMO[p.status] || []) {
+                const b = el("button", primario ? "primario" : "", rotulo);
+                b.type = "button";
+                b.addEventListener("click", () => mudarStatus(p.id, status, b));
+                acoes.append(b);
+            }
+            if (acoes.childElementCount) c.append(acoes);
+            return c;
+        }
+
+        function alertaInline(id, texto) {
+            document.getElementById(`pedido-${id}`)?.append(el("p", "erro", texto));
+        }
+
+        // ---- Sensibilizar o lojista: som, título e notificação -------------
+        let audio;
+        function bipe() {
+            if (!somLigado) return;
+            audio = audio || new AudioContext();
+            [0, 0.18].forEach((atraso) => {
+                const o = audio.createOscillator(), g = audio.createGain();
+                o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+                g.gain.setValueAtTime(0.25, audio.currentTime + atraso);
+                g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + atraso + 0.15);
+                o.start(audio.currentTime + atraso); o.stop(audio.currentTime + atraso + 0.16);
+            });
+        }
+
+        function avisarNovoPedido(p) {
+            bipe();
+            if (document.hidden) {
+                naoVistos++;
+                document.title = `(${naoVistos}) Novo pedido · PDV`;
+                if ("Notification" in window && Notification.permission === "granted") {
+                    const itens = (p.itens || []).map((i) => `${i.quantidade} ${i.item}`).join(", ");
+                    new Notification("Novo pedido", { body: itens || "Pedido recebido", tag: p.id });
+                }
+            }
+        }
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) { naoVistos = 0; document.title = "PDV · Pedidos"; }
+        });
+
+        function pedirPermissaoDeNotificacao() {
+            if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+        }
+
+        $("botaoSom").addEventListener("click", (e) => {
+            somLigado = !somLigado;
+            e.currentTarget.setAttribute("aria-pressed", String(somLigado));
+            e.currentTarget.textContent = somLigado ? "🔔 Som ligado" : "🔕 Som desligado";
+            if (somLigado) bipe();
+        });
+
+        document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => {
+            filtro = b.dataset.filtro;
+            document.querySelectorAll("nav button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+            desenhar();
+        }));
+
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) mostrar("telaLogin");
+    </script>
+</body>
+</html>

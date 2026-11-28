@@ -11,6 +11,7 @@ dependencies = [
     "fastapi>=0.110.0",
     "uvicorn[standard]>=0.28.0",
     "httpx>=0.27",
+    "anthropic>=2.14",
 ]
 
 [tool.pytest.ini_options]
@@ -22,3 +23,7 @@ markers = ["integracao: testes que chamam a API real do Gemini (custo e não det
 [tool.coverage.run]
 source = ["pedidos", "experimentos"]
 omit = ["experimentos/benchmark.py"]
+
+[tool.vercel]
+# Deploy na Vercel: o app FastAPI fica em app_server.py (variável "app").
+entrypoint = "app_server:app"

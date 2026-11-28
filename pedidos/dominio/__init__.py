@@ -5,6 +5,7 @@ from pedidos.dominio.erros import (
     ServicoDeIAIndisponivel,
 )
 from pedidos.dominio.modelos import (
+    ContextoMensagem,
     ItemPedido,
     MetricasInferencia,
     PedidoEstruturado,
@@ -20,6 +21,7 @@ from pedidos.dominio.servico import ServicoDePedidos
 
 __all__ = [
     "CanalDeResposta",
+    "ContextoMensagem",
     "ErroDePedido",
     "InterpretadorDePedidos",
     "ItemPedido",
