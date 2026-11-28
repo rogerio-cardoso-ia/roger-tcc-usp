@@ -11,6 +11,7 @@ from pedidos.dominio.modelos import (
     ResultadoInterpretacao,
 )
 from pedidos.dominio.portas import (
+    CanalDeResposta,
     InterpretadorDePedidos,
     NotificadorDePedidos,
     RepositorioDeClientes,
@@ -18,6 +19,7 @@ from pedidos.dominio.portas import (
 from pedidos.dominio.servico import ServicoDePedidos
 
 __all__ = [
+    "CanalDeResposta",
     "ErroDePedido",
     "InterpretadorDePedidos",
     "ItemPedido",

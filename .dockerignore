@@ -1,0 +1,13 @@
+.env
+.git/
+.github/
+legado/
+tests/
+experimentos/
+resultados/
+docs/
+__pycache__/
+*.pyc
+*.docx
+*.pdf
+*.zip

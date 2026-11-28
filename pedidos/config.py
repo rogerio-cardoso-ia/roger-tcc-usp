@@ -24,8 +24,29 @@ class Configuracao(BaseSettings):
     temperatura: float = 0.1
     max_tentativas: int = 4
     # Limite de mensagens por IP a cada minuto em /api/processar (0 = sem limite).
-    # Protege a cota do Gemini quando o simulador é publicado (ex.: Vercel).
+    # Protege a cota do Gemini quando o simulador é publicado (ex.: Cloud Run).
     limite_por_minuto: int = 0
+
+    # WhatsApp Cloud API (Meta). O webhook fica desligado enquanto estes campos estiverem vazios.
+    whatsapp_verify_token: SecretStr = SecretStr("")
+    whatsapp_app_secret: SecretStr = SecretStr("")
+    whatsapp_access_token: SecretStr = SecretStr("")
+    whatsapp_phone_number_id: str = ""
+    whatsapp_api_version: str = "v26.0"
+    # Número (formato wa_id, ex.: 5511999998888) que usa o histórico de demonstração "dona-cecilia".
+    whatsapp_numero_demo: str = ""
+
+    # Se preenchido, o painel (WebSocket) só aceita conexões com ?token=<valor>.
+    painel_token: SecretStr = SecretStr("")
+
+    @property
+    def whatsapp_habilitado(self) -> bool:
+        return bool(
+            self.whatsapp_verify_token.get_secret_value()
+            and self.whatsapp_app_secret.get_secret_value()
+            and self.whatsapp_access_token.get_secret_value()
+            and self.whatsapp_phone_number_id
+        )
 
 
 @lru_cache

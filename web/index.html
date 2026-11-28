@@ -864,10 +864,13 @@
         function conectarPainel() {
             const status = document.getElementById("wsStatus");
             const protocolo = location.protocol === "https:" ? "wss" : "ws";
-            painelSocket = new WebSocket(`${protocolo}://${location.host}/ws/painel`);
+            // Se o servidor exigir PAINEL_TOKEN, abra a página com ?token=<valor>.
+            const token = new URLSearchParams(location.search).get("token");
+            const consulta = token ? `?token=${encodeURIComponent(token)}` : "";
+            painelSocket = new WebSocket(`${protocolo}://${location.host}/ws/painel${consulta}`);
             painelSocket.onopen = () => { tentativasWs = 0; status.innerText = "WebSocket: conectado"; };
             painelSocket.onclose = () => {
-                // Em hospedagem serverless (ex.: Vercel) o WebSocket pode não estar disponível:
+                // Em hospedagem serverless o WebSocket pode não estar disponível:
                 // após algumas tentativas, o painel segue atualizado pela resposta HTTP.
                 if (++tentativasWs >= 3) {
                     status.innerText = "Modo HTTP (sem WebSocket)";

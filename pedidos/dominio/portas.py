@@ -28,3 +28,9 @@ class NotificadorDePedidos(Protocol):
     """Porta de saída para avisar o painel do comerciante (no sistema completo, o BFF)."""
 
     async def publicar(self, evento: dict[str, Any]) -> None: ...
+
+
+class CanalDeResposta(Protocol):
+    """Porta de saída para responder o cliente no canal em que ele escreveu (ex.: WhatsApp)."""
+
+    async def enviar_texto(self, destino: str, texto: str) -> None: ...
