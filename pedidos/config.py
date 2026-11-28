@@ -27,6 +27,13 @@ class Configuracao(BaseSettings):
     # Protege a cota do Gemini quando o simulador é publicado (ex.: Cloud Run).
     limite_por_minuto: int = 0
 
+    # local = repositório em memória (testes, desenvolvimento); cloud = Supabase.
+    infra: Literal["local", "cloud"] = "local"
+    supabase_url: str = ""
+    supabase_secret_key: SecretStr = SecretStr("")  # só no backend; nunca no front
+    supabase_publishable_key: str = ""  # pública: usada pelo PDV (protegida pelo RLS)
+    loja_slug: str = "mercearia-do-ze"
+
     # WhatsApp Cloud API (Meta). O webhook fica desligado enquanto estes campos estiverem vazios.
     whatsapp_verify_token: SecretStr = SecretStr("")
     whatsapp_app_secret: SecretStr = SecretStr("")

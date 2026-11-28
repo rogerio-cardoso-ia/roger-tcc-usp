@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 
 from pedidos.adaptadores.gemini import InterpretadorGemini
 from pedidos.adaptadores.memoria import HISTORICO_DEMONSTRACAO, RepositorioEmMemoria
+from pedidos.adaptadores.supabase import RepositorioSupabase
 from pedidos.adaptadores.websocket import GerenciadorDePaineis
 from pedidos.adaptadores.whatsapp import (
     RESPOSTA_INSTABILIDADE,
@@ -36,9 +37,11 @@ from pedidos.config import RAIZ_PROJETO, Configuracao, obter_configuracao
 from pedidos.prompts import PROMPTS
 from pedidos.dominio import (
     CanalDeResposta,
+    ContextoMensagem,
     ErroDePedido,
     InterpretadorDePedidos,
     MensagemInvalida,
+    RepositorioDeClientes,
     RespostaForaDoContrato,
     ServicoDeIAIndisponivel,
     ServicoDePedidos,
@@ -93,6 +96,7 @@ def criar_app(
     configuracao: Configuracao | None = None,
     diretorio_web: Path = DIRETORIO_WEB,
     canal_whatsapp: CanalDeResposta | None = None,
+    repositorio: RepositorioDeClientes | None = None,
 ) -> FastAPI:
     configuracao = configuracao or obter_configuracao()
     if canal_whatsapp is None and configuracao.whatsapp_habilitado:
@@ -111,7 +115,9 @@ def criar_app(
         )
 
     paineis = GerenciadorDePaineis()
-    servico = ServicoDePedidos(interpretador, RepositorioEmMemoria(HISTORICO_DEMONSTRACAO), paineis)
+    if repositorio is None:
+        repositorio = _criar_repositorio(configuracao)
+    servico = ServicoDePedidos(interpretador, repositorio, paineis)
     limitador = LimitadorPorIP(configuracao.limite_por_minuto)
     limitador_whatsapp = LimitadorPorIP(configuracao.limite_por_minuto)
     deduplicador = DeduplicadorDeMensagens()
@@ -134,7 +140,10 @@ def criar_app(
             )
         try:
             resultado = await servico.processar(
-                requisicao.mensagem_cliente, requisicao.cliente_id, requisicao.historico_compras
+                requisicao.mensagem_cliente,
+                requisicao.cliente_id,
+                requisicao.historico_compras,
+                ContextoMensagem(canal="simulador"),
             )
         except MensagemInvalida as erro:
             raise HTTPException(status_code=422, detail=str(erro)) from erro
@@ -189,10 +198,10 @@ def criar_app(
         for mensagem in extrair_mensagens(payload):
             if not deduplicador.primeira_vez(mensagem.id):
                 continue
-            await _atender(mensagem.remetente, mensagem.texto)
+            await _atender(mensagem.remetente, mensagem.texto, mensagem.id)
         return {"status": "recebido"}
 
-    async def _atender(remetente: str, texto: str | None) -> None:
+    async def _atender(remetente: str, texto: str | None, id_mensagem: str) -> None:
         if texto is None:
             await canal_whatsapp.enviar_texto(remetente, RESPOSTA_SO_TEXTO)
             return
@@ -205,7 +214,9 @@ def criar_app(
             await canal_whatsapp.enviar_texto(remetente, RESPOSTA_LIMITE)
             return
         try:
-            resultado = await servico.processar(texto, cliente_id)
+            resultado = await servico.processar(
+                texto, cliente_id, contexto=ContextoMensagem("whatsapp", id_mensagem)
+            )
             resposta = formatar_resposta(resultado.pedido)
         except MensagemInvalida:
             resposta = RESPOSTA_SEM_PEDIDO
@@ -229,8 +240,34 @@ def criar_app(
         except WebSocketDisconnect:
             paineis.desconectar(websocket)
 
+    @app.get("/api/config-publica")
+    async def config_publica() -> dict:
+        """Dados públicos que o PDV precisa para falar com o Supabase (a chave publicável é pública)."""
+        return {
+            "supabase_url": configuracao.supabase_url,
+            "supabase_publishable_key": configuracao.supabase_publishable_key,
+            "loja_slug": configuracao.loja_slug,
+        }
+
+    @app.get("/pdv", include_in_schema=False)
+    async def pdv() -> FileResponse:
+        return FileResponse(diretorio_web / "pdv.html")
+
     @app.get("/", include_in_schema=False)
     async def index() -> FileResponse:
         return FileResponse(diretorio_web / "index.html")
 
     return app
+
+
+def _criar_repositorio(configuracao: Configuracao) -> RepositorioDeClientes:
+    """Raiz de composição da persistência: INFRA=local (memória) ou INFRA=cloud (Supabase)."""
+    if configuracao.infra == "cloud":
+        if not (configuracao.supabase_url and configuracao.supabase_secret_key.get_secret_value()):
+            raise RuntimeError("INFRA=cloud exige SUPABASE_URL e SUPABASE_SECRET_KEY.")
+        return RepositorioSupabase(
+            configuracao.supabase_url,
+            configuracao.supabase_secret_key.get_secret_value(),
+            configuracao.loja_slug,
+        )
+    return RepositorioEmMemoria(HISTORICO_DEMONSTRACAO)
