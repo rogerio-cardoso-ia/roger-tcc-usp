@@ -17,6 +17,10 @@ class Configuracao(BaseSettings):
         extra="ignore",
     )
 
+    # Provedor do modelo de linguagem (porta InterpretadorDePedidos).
+    llm_provedor: Literal["gemini", "anthropic"] = "gemini"
+    anthropic_api_key: SecretStr = SecretStr("")
+    anthropic_model: str = "claude-haiku-5-5"
     gemini_api_key: SecretStr = SecretStr("")
     gemini_model: str = "gemini-3.5-flash-lite"
     # P1 obteve a maior taxa de acerto no benchmark (resultados/20261006-000039).
@@ -45,6 +49,10 @@ class Configuracao(BaseSettings):
 
     # Se preenchido, o painel (WebSocket) só aceita conexões com ?token=<valor>.
     painel_token: SecretStr = SecretStr("")
+
+    @property
+    def modelo_ativo(self) -> str:
+        return self.anthropic_model if self.llm_provedor == "anthropic" else self.gemini_model
 
     @property
     def whatsapp_habilitado(self) -> bool:

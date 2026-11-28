@@ -41,6 +41,7 @@ O webhook real `POST /webhook/whatsapp` entra pelo mesmo adaptador HTTP e chama 
 | `pedidos/adaptadores/gemini.py` | Adaptador do Gemini: prompt, schema, temperatura, novas tentativas em 429/5xx, métricas de latência e tokens |
 | `pedidos/adaptadores/memoria.py` | Repositório em memória que substitui o microsserviço MySQL na PoC |
 | `pedidos/adaptadores/websocket.py` | BFF: empurra cada pedido para os painéis conectados |
+| `pedidos/adaptadores/anthropic.py` | Adaptador de saída para a API da Anthropic (Claude), com Structured Outputs; ativado por `LLM_PROVEDOR=anthropic` |
 | `pedidos/adaptadores/api.py` | Adaptador de entrada FastAPI (REST, webhook do WhatsApp, WebSocket e simulador) |
 | `pedidos/adaptadores/whatsapp.py` | WhatsApp Cloud API: assinatura do webhook, leitura do payload, deduplicação e envio da resposta |
 | `pedidos/prompts.py` | Prompts P1 e P2 (Tabela 1 do TCC); P1 é o padrão |
@@ -127,7 +128,8 @@ Com `INFRA=cloud`, o PDV recebe os pedidos pelo Supabase Realtime e não depende
 servidor, então a Vercel (plano Hobby, uso não comercial) atende a PoC:
 
 1. Em [vercel.com/new](https://vercel.com/new), importe este repositório do GitHub.
-2. Em *Settings > Environment Variables*, cadastre `INFRA=cloud`, `GEMINI_API_KEY`,
+2. Em *Settings > Environment Variables*, cadastre `INFRA=cloud`, o modelo (`LLM_PROVEDOR=anthropic`
+   com `ANTHROPIC_API_KEY`, ou `GEMINI_API_KEY`),
    `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `LIMITE_POR_MINUTO=10` e,
    quando tiver, as variáveis `WHATSAPP_*`.
 3. Faça o deploy. O PDV fica em `/pdv` e o webhook em `/webhook/whatsapp`.

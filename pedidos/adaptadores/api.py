@@ -17,6 +17,7 @@ from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocket
 from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
+from pedidos.adaptadores.anthropic import InterpretadorAnthropic
 from pedidos.adaptadores.gemini import InterpretadorGemini
 from pedidos.adaptadores.memoria import HISTORICO_DEMONSTRACAO, RepositorioEmMemoria
 from pedidos.adaptadores.supabase import RepositorioSupabase
@@ -106,13 +107,7 @@ def criar_app(
             versao_api=configuracao.whatsapp_api_version,
         )
     if interpretador is None:
-        interpretador = InterpretadorGemini(
-            api_key=configuracao.gemini_api_key.get_secret_value(),
-            modelo=configuracao.gemini_model,
-            prompt_sistema=PROMPTS[configuracao.prompt_sistema],
-            temperatura=configuracao.temperatura,
-            max_tentativas=configuracao.max_tentativas,
-        )
+        interpretador = _criar_interpretador(configuracao)
 
     paineis = GerenciadorDePaineis()
     if repositorio is None:
@@ -128,7 +123,8 @@ def criar_app(
     async def saude() -> dict:
         return {
             "status": "ok",
-            "modelo": configuracao.gemini_model,
+            "provedor": configuracao.llm_provedor,
+            "modelo": configuracao.modelo_ativo,
             "paineis_conectados": paineis.total_conectados,
         }
 
@@ -258,6 +254,26 @@ def criar_app(
         return FileResponse(diretorio_web / "index.html")
 
     return app
+
+
+def _criar_interpretador(configuracao: Configuracao) -> InterpretadorDePedidos:
+    """Raiz de composição do modelo de linguagem: LLM_PROVEDOR=gemini ou LLM_PROVEDOR=anthropic."""
+    comum = dict(
+        prompt_sistema=PROMPTS[configuracao.prompt_sistema],
+        temperatura=configuracao.temperatura,
+        max_tentativas=configuracao.max_tentativas,
+    )
+    if configuracao.llm_provedor == "anthropic":
+        return InterpretadorAnthropic(
+            api_key=configuracao.anthropic_api_key.get_secret_value(),
+            modelo=configuracao.anthropic_model,
+            **comum,
+        )
+    return InterpretadorGemini(
+        api_key=configuracao.gemini_api_key.get_secret_value(),
+        modelo=configuracao.gemini_model,
+        **comum,
+    )
 
 
 def _criar_repositorio(configuracao: Configuracao) -> RepositorioDeClientes:

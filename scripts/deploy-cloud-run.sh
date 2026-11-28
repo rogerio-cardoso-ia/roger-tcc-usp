@@ -47,13 +47,18 @@ guardar_segredo() {
 
 echo
 echo "Segredos (o que você digita não aparece na tela):"
-guardar_segredo gemini-api-key GEMINI_API_KEY sim
+LLM_PROVEDOR="${LLM_PROVEDOR:-anthropic}"
+if [[ "$LLM_PROVEDOR" == "anthropic" ]]; then
+  guardar_segredo anthropic-api-key ANTHROPIC_API_KEY sim
+else
+  guardar_segredo gemini-api-key GEMINI_API_KEY sim
+fi
 guardar_segredo supabase-secret SUPABASE_SECRET_KEY sim
 guardar_segredo wa-token WHATSAPP_ACCESS_TOKEN nao
 guardar_segredo wa-app-secret WHATSAPP_APP_SECRET nao
 guardar_segredo wa-verify-token WHATSAPP_VERIFY_TOKEN nao
 
-VARIAVEIS="INFRA=cloud,LIMITE_POR_MINUTO=10,SUPABASE_URL=${SUPABASE_URL},SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY}"
+VARIAVEIS="INFRA=cloud,LLM_PROVEDOR=${LLM_PROVEDOR},LIMITE_POR_MINUTO=10,SUPABASE_URL=${SUPABASE_URL},SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY}"
 if [[ -n "${WHATSAPP_PHONE_NUMBER_ID:-}" ]]; then
   VARIAVEIS+=",WHATSAPP_PHONE_NUMBER_ID=${WHATSAPP_PHONE_NUMBER_ID}"
 fi
