@@ -71,3 +71,20 @@ def test_serve_o_simulador():
     resposta = cliente_http().get("/")
     assert resposta.status_code == 200
     assert "text/html" in resposta.headers["content-type"]
+
+
+def test_serve_o_pdv_e_a_config_publica_sem_segredos():
+    app = criar_app(
+        InterpretadorFalso(),
+        Configuracao(
+            gemini_model="modelo-falso",
+            supabase_url="https://x.supabase.co",
+            supabase_publishable_key="sb_publishable_x",
+            supabase_secret_key="sb_secret_nao_pode_vazar",
+        ),
+    )
+    cliente = TestClient(app)
+    assert cliente.get("/pdv").status_code == 200
+    corpo = cliente.get("/api/config-publica").json()
+    assert corpo["supabase_publishable_key"] == "sb_publishable_x"
+    assert "sb_secret_nao_pode_vazar" not in str(corpo)

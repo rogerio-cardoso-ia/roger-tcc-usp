@@ -99,20 +99,42 @@ Passo a passo:
 Para usar um número próprio depois, ele precisa ser um chip ou eSIM de operadora que **não** esteja
 cadastrado em nenhum WhatsApp. Números VoIP costumam ser recusados.
 
+## PDV do lojista (Supabase)
+
+Com `INFRA=cloud`, os pedidos são gravados no **Supabase (Postgres)** e o lojista acompanha tudo
+em `/pdv`, com **login e senha** (Supabase Auth). Cada pedido novo aparece na hora (Supabase
+Realtime), com som, destaque e notificação do navegador. O lojista muda o status: novo, em
+preparo, entregue ou cancelado.
+
+- Schema e políticas em `supabase/migrations/`. O RLS garante que cada lojista só veja a própria
+  loja e só consiga alterar a coluna `status`.
+- O cliente é salvo com pseudônimo (`wa-<hash>`) e a mensagem já mascarada (LGPD).
+- A mesma mensagem reentregue pela Meta não duplica o pedido (`unique (loja_id, canal, mensagem_id)`).
+- Decisão e custo registrados em `docs/adr/0001-supabase-e-realtime-no-pdv.md`.
+
+Para criar o usuário do PDV: no painel do Supabase, *Authentication > Users > Add user* (e-mail e
+senha, marcando *Auto Confirm*). Depois, vincule o usuário à loja:
+
+```sql
+insert into public.membros_loja (loja_id, user_id)
+select l.id, u.id from public.lojas l, auth.users u
+where l.slug = 'mercearia-do-ze' and u.email = 'seu-email@exemplo.com';
+```
+
 ## Publicação no Google Cloud Run
 
-O painel depende de WebSocket e o repositório é em memória, por isso a PoC roda em **uma única
-instância** de container no Cloud Run (que suporta WebSocket e tem camada gratuita):
+Com `INFRA=cloud` o estado fica no Supabase e o backend é stateless, então o Cloud Run pode
+escalar para zero (camada gratuita):
 
 ```bash
 gcloud run deploy pedidos-tcc --source . --region southamerica-east1 \
-  --allow-unauthenticated --max-instances 1 --timeout 3600 \
-  --set-env-vars GEMINI_MODEL=gemini-3.5-flash-lite,LIMITE_POR_MINUTO=10 \
-  --set-secrets GEMINI_API_KEY=gemini-api-key:latest,WHATSAPP_ACCESS_TOKEN=wa-token:latest,WHATSAPP_APP_SECRET=wa-app-secret:latest,WHATSAPP_VERIFY_TOKEN=wa-verify-token:latest \
-  --set-env-vars WHATSAPP_PHONE_NUMBER_ID=<id_do_numero>
+  --allow-unauthenticated --min-instances 0 --max-instances 2 --timeout 3600 \
+  --set-env-vars "INFRA=cloud,GEMINI_MODEL=gemini-3.5-flash-lite,LIMITE_POR_MINUTO=10,SUPABASE_URL=https://oqrgiyrnogwqtbqhtdlm.supabase.co,SUPABASE_PUBLISHABLE_KEY=<chave_publicavel>,WHATSAPP_PHONE_NUMBER_ID=<id_do_numero>" \
+  --set-secrets "GEMINI_API_KEY=gemini-api-key:latest,SUPABASE_SECRET_KEY=supabase-secret:latest,WHATSAPP_ACCESS_TOKEN=wa-token:latest,WHATSAPP_APP_SECRET=wa-app-secret:latest,WHATSAPP_VERIFY_TOKEN=wa-verify-token:latest"
 ```
 
-- `--max-instances 1` mantém o estado em memória consistente e limita o custo.
+- `--max-instances 2` limita o custo. O WebSocket do simulador é por instância; o PDV não depende
+  dele, porque recebe os pedidos pelo Supabase Realtime.
 - `--timeout 3600` evita que o Cloud Run feche o WebSocket do painel a cada 5 minutos.
 - Os segredos ficam no Secret Manager (`gcloud secrets create ...`), nunca no repositório.
 - Com `PAINEL_TOKEN` definido, o painel só conecta se a página for aberta com `?token=<valor>`.
@@ -197,6 +219,6 @@ python -m experimentos.benchmark --reprocessar resultados/20261006-000039
 - Os cenários foram elaborados pelo autor; não há mensagens reais de clientes.
 - O gabarito usa correspondência por termos-chave; sinônimos fora da lista contam como erro.
 - Áudio e transcrição (Speech-to-Text) e persistência MySQL estão especificados na arquitetura,
-  mas não foram implementados na PoC. O repositório e a deduplicação de mensagens são em memória
-  e se perdem quando o container reinicia.
+  mas não foram implementados na PoC. A persistência usa Supabase (Postgres) no lugar do MySQL.
+  Com `INFRA=local`, o repositório é em memória e se perde quando o processo reinicia.
 - O mascaramento de dados pessoais cobre telefone, e-mail e CPF; nomes próprios não são removidos.

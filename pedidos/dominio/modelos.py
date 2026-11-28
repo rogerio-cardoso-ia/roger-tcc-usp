@@ -32,3 +32,11 @@ class ResultadoInterpretacao:
     pedido: PedidoEstruturado
     metricas: MetricasInferencia
     texto_bruto: str
+
+
+@dataclass(frozen=True)
+class ContextoMensagem:
+    """De onde veio a mensagem: canal e id no canal (usado para idempotência e auditoria)."""
+
+    canal: str = "simulador"  # whatsapp | web | simulador
+    mensagem_id: str | None = None

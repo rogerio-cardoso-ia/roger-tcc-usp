@@ -7,7 +7,7 @@ alterações no domínio.
 
 from collections import defaultdict
 
-from pedidos.dominio.modelos import PedidoEstruturado
+from pedidos.dominio.modelos import ContextoMensagem, PedidoEstruturado
 
 HISTORICO_DEMONSTRACAO = {
     "dona-cecilia": ["1kg arroz", "500g feijão", "1 óleo"],
@@ -22,5 +22,11 @@ class RepositorioEmMemoria:
     async def obter_historico(self, cliente_id: str) -> list[str]:
         return list(self._historicos.get(cliente_id, []))
 
-    async def salvar_pedido(self, cliente_id: str, pedido: PedidoEstruturado) -> None:
+    async def salvar_pedido(
+        self,
+        cliente_id: str,
+        pedido: PedidoEstruturado,
+        mensagem: str = "",
+        contexto: ContextoMensagem | None = None,
+    ) -> None:
         self.pedidos[cliente_id].append(pedido)

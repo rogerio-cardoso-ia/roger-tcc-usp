@@ -3,7 +3,12 @@
 from datetime import datetime, timezone
 
 from pedidos.dominio.erros import MensagemInvalida
-from pedidos.dominio.modelos import ItemPedido, PedidoEstruturado, ResultadoInterpretacao
+from pedidos.dominio.modelos import (
+    ContextoMensagem,
+    ItemPedido,
+    PedidoEstruturado,
+    ResultadoInterpretacao,
+)
 from pedidos.dominio.portas import (
     InterpretadorDePedidos,
     NotificadorDePedidos,
@@ -30,6 +35,7 @@ class ServicoDePedidos:
         mensagem: str,
         cliente_id: str,
         historico: list[str] | None = None,
+        contexto: ContextoMensagem | None = None,
     ) -> ResultadoInterpretacao:
         """Interpreta a mensagem, persiste o pedido e notifica o painel do comerciante.
 
@@ -47,16 +53,17 @@ class ServicoDePedidos:
         if historico is None:
             historico = await self._clientes.obter_historico(cliente_id)
 
-        resultado = await self._interpretador.interpretar(
-            mascarar_dados_pessoais(mensagem), historico
-        )
+        mascarada = mascarar_dados_pessoais(mensagem)
+        resultado = await self._interpretador.interpretar(mascarada, historico)
         pedido = _higienizar(resultado.pedido)
 
-        await self._clientes.salvar_pedido(cliente_id, pedido)
+        contexto = contexto or ContextoMensagem()
+        await self._clientes.salvar_pedido(cliente_id, pedido, mascarada, contexto)
         await self._notificador.publicar(
             {
                 "tipo": "pedido_recebido",
                 "cliente_id": cliente_id,
+                "canal": contexto.canal,
                 "recebido_em": datetime.now(timezone.utc).isoformat(),
                 "pedido": pedido.model_dump(),
                 "modelo": resultado.metricas.modelo,
