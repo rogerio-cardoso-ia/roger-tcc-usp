@@ -4,7 +4,7 @@
 **Autor:** Rogério Cardoso de Oliveira · **Orientador:** Prof. Dr. Alexandre Leite Rangel
 
 [![Testes](https://github.com/rogerio-cardoso-ia/roger-tcc-usp/actions/workflows/testes.yml/badge.svg)](https://github.com/rogerio-cardoso-ia/roger-tcc-usp/actions/workflows/testes.yml)
-· **Demonstração online:** https://SEU-PROJETO.vercel.app
+· **Demonstração online:** (link do Cloud Run após o deploy)
 
 ![Simulador da PoC](docs/interface.png)
 
@@ -32,13 +32,17 @@ nem o Gemini; ele depende apenas de interfaces (portas).
                                                                                                                  Painel do lojista (push)
 ```
 
+O webhook real `POST /webhook/whatsapp` entra pelo mesmo adaptador HTTP e chama o mesmo
+`ServicoDePedidos`; a resposta ao cliente sai pela porta `CanalDeResposta` (adaptador `EnviadorWhatsApp`).
+
 | Caminho | Papel |
 |---|---|
 | `pedidos/dominio/` | Modelos, contrato `PedidoEstruturado`, **portas**, caso de uso `ServicoDePedidos`, mascaramento de dados pessoais |
 | `pedidos/adaptadores/gemini.py` | Adaptador do Gemini: prompt, schema, temperatura, novas tentativas em 429/5xx, métricas de latência e tokens |
 | `pedidos/adaptadores/memoria.py` | Repositório em memória que substitui o microsserviço MySQL na PoC |
 | `pedidos/adaptadores/websocket.py` | BFF: empurra cada pedido para os painéis conectados |
-| `pedidos/adaptadores/api.py` | Adaptador de entrada FastAPI (REST + WebSocket + simulador) |
+| `pedidos/adaptadores/api.py` | Adaptador de entrada FastAPI (REST, webhook do WhatsApp, WebSocket e simulador) |
+| `pedidos/adaptadores/whatsapp.py` | WhatsApp Cloud API: assinatura do webhook, leitura do payload, deduplicação e envio da resposta |
 | `pedidos/prompts.py` | Prompts P1 e P2 (Tabela 1 do TCC); P1 é o padrão |
 | `experimentos/` | Cenários com gabarito, critérios de avaliação e benchmark reprodutível |
 | `tests/` | Testes automatizados (unitários, de adaptadores e de integração) |
@@ -67,24 +71,58 @@ Acesse `http://127.0.0.1:8000`. O botão de cada cenário envia a mensagem para 
 (simulando o webhook do WhatsApp). O painel do lojista é atualizado por **push via WebSocket**
 (`/ws/painel`), sem polling.
 
-## Publicação na Vercel
+## WhatsApp real (Cloud API da Meta)
 
-O repositório já está pronto para a Vercel (FastAPI com suporte nativo):
+Além do simulador, a PoC recebe mensagens de verdade pelo webhook `/webhook/whatsapp`:
 
-- `pyproject.toml` aponta o ponto de entrada em `[tool.vercel] entrypoint = "app_server:app"`;
-- `.python-version` fixa o Python 3.12;
-- `.vercelignore` deixa de fora testes, experimentos, resultados e o código legado.
+1. A Meta chama `POST /webhook/whatsapp`. A assinatura `X-Hub-Signature-256` (HMAC-SHA256 com o
+   App Secret) é validada antes de qualquer processamento.
+2. Mensagens repetidas (a Meta pode reenviar o mesmo evento) são descartadas pelo id.
+3. O texto passa pelo mesmo `ServicoDePedidos` do simulador: mascaramento LGPD, Gemini e painel.
+4. O cliente recebe a confirmação no próprio WhatsApp (porta `CanalDeResposta`, adaptador
+   `EnviadorWhatsApp`). Mensagens que não são texto recebem um aviso.
+5. No painel, o cliente aparece com um pseudônimo (`wa-<hash>`), nunca com o telefone.
 
-Passos: em [vercel.com](https://vercel.com/new), importe o repositório do GitHub e cadastre as
-*Environment Variables* `GEMINI_API_KEY` (obrigatória) e `LIMITE_POR_MINUTO=10` (recomendada, para
-proteger a cota gratuita do Gemini). A cada `git push` na branch principal a Vercel publica de novo.
+Passo a passo:
 
-Diferenças em relação à execução local:
+1. Em [Meta for Developers](https://developers.facebook.com/apps), crie um app do tipo
+   *Business* e adicione o produto **WhatsApp**. A Meta gera um **número de teste**, que já
+   permite enviar mensagens para até alguns números cadastrados como destinatários.
+2. Copie para o `.env` (ou para as variáveis do Cloud Run): `WHATSAPP_ACCESS_TOKEN`,
+   `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET` (Configurações do app > Básico) e invente
+   um `WHATSAPP_VERIFY_TOKEN`.
+3. Em *WhatsApp > Configuração*, cadastre a URL `https://<seu-servico>/webhook/whatsapp` com o
+   mesmo verify token e assine o campo **messages**.
+4. Opcional: defina `WHATSAPP_NUMERO_DEMO` com o seu número (formato `5511999998888`) para que ele
+   use o histórico de demonstração (CT01, "a compra do mês").
 
-- Em ambiente *serverless* o canal WebSocket pode não ficar disponível. Nesse caso, após algumas
-  tentativas, o painel mostra "Modo HTTP (sem WebSocket)" e passa a ser atualizado pela própria
-  resposta de `POST /api/processar`.
-- O repositório de clientes é em memória e pode ser reiniciado a qualquer momento pela plataforma.
+Para usar um número próprio depois, ele precisa ser um chip ou eSIM de operadora que **não** esteja
+cadastrado em nenhum WhatsApp. Números VoIP costumam ser recusados.
+
+## Publicação no Google Cloud Run
+
+O painel depende de WebSocket e o repositório é em memória, por isso a PoC roda em **uma única
+instância** de container no Cloud Run (que suporta WebSocket e tem camada gratuita):
+
+```bash
+gcloud run deploy pedidos-tcc --source . --region southamerica-east1 \
+  --allow-unauthenticated --max-instances 1 --timeout 3600 \
+  --set-env-vars GEMINI_MODEL=gemini-3.5-flash-lite,LIMITE_POR_MINUTO=10 \
+  --set-secrets GEMINI_API_KEY=gemini-api-key:latest,WHATSAPP_ACCESS_TOKEN=wa-token:latest,WHATSAPP_APP_SECRET=wa-app-secret:latest,WHATSAPP_VERIFY_TOKEN=wa-verify-token:latest \
+  --set-env-vars WHATSAPP_PHONE_NUMBER_ID=<id_do_numero>
+```
+
+- `--max-instances 1` mantém o estado em memória consistente e limita o custo.
+- `--timeout 3600` evita que o Cloud Run feche o WebSocket do painel a cada 5 minutos.
+- Os segredos ficam no Secret Manager (`gcloud secrets create ...`), nunca no repositório.
+- Com `PAINEL_TOKEN` definido, o painel só conecta se a página for aberta com `?token=<valor>`.
+  Sem o token, o simulador continua funcionando pelo modo HTTP.
+
+Para rodar a mesma imagem localmente:
+
+```bash
+docker build -t pedidos-tcc . && docker run --env-file .env -p 8080:8080 pedidos-tcc
+```
 
 ## Testes
 
@@ -158,6 +196,7 @@ python -m experimentos.benchmark --reprocessar resultados/20261006-000039
 
 - Os cenários foram elaborados pelo autor; não há mensagens reais de clientes.
 - O gabarito usa correspondência por termos-chave; sinônimos fora da lista contam como erro.
-- Áudio e transcrição (Speech-to-Text), integração real com o WhatsApp Business e persistência
-  MySQL estão especificados na arquitetura, mas não foram implementados na PoC.
+- Áudio e transcrição (Speech-to-Text) e persistência MySQL estão especificados na arquitetura,
+  mas não foram implementados na PoC. O repositório e a deduplicação de mensagens são em memória
+  e se perdem quando o container reinicia.
 - O mascaramento de dados pessoais cobre telefone, e-mail e CPF; nomes próprios não são removidos.
