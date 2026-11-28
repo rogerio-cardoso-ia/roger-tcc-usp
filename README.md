@@ -123,6 +123,16 @@ where l.slug = 'mercearia-do-ze' and u.email = 'seu-email@exemplo.com';
 
 ## Publicação no Google Cloud Run
 
+O jeito mais simples é o script guiado, no [Cloud Shell](https://shell.cloud.google.com):
+
+```bash
+git clone https://github.com/rogerio-cardoso-ia/roger-tcc-usp && cd roger-tcc-usp
+bash scripts/deploy-cloud-run.sh
+```
+
+Ele ativa as APIs, pede os segredos sem mostrar na tela, grava no Secret Manager e publica.
+O passo a passo manual está abaixo.
+
 Com `INFRA=cloud` o estado fica no Supabase e o backend é stateless, então o Cloud Run pode
 escalar para zero (camada gratuita):
 
