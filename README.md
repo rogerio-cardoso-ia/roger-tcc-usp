@@ -121,6 +121,20 @@ select l.id, u.id from public.lojas l, auth.users u
 where l.slug = 'mercearia-do-ze' and u.email = 'seu-email@exemplo.com';
 ```
 
+## Publicação na Vercel (sem cartão)
+
+Com `INFRA=cloud`, o PDV recebe os pedidos pelo Supabase Realtime e não depende do WebSocket do
+servidor, então a Vercel (plano Hobby, uso não comercial) atende a PoC:
+
+1. Em [vercel.com/new](https://vercel.com/new), importe este repositório do GitHub.
+2. Em *Settings > Environment Variables*, cadastre `INFRA=cloud`, `GEMINI_API_KEY`,
+   `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `LIMITE_POR_MINUTO=10` e,
+   quando tiver, as variáveis `WHATSAPP_*`.
+3. Faça o deploy. O PDV fica em `/pdv` e o webhook em `/webhook/whatsapp`.
+
+Limitações na Vercel: o painel do simulador usa o modo HTTP (sem WebSocket), e o limite de
+mensagens por minuto vale por instância. Para a demonstração do TCC isso não muda nada.
+
 ## Publicação no Google Cloud Run
 
 O jeito mais simples é o script guiado, no [Cloud Shell](https://shell.cloud.google.com):

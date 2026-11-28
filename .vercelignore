@@ -1,0 +1,12 @@
+# Só o necessário para o simulador rodar na Vercel
+legado/
+tests/
+experimentos/
+resultados/
+docs/
+.github/
+*.docx
+*.pdf
+*.zip
+.env
+scripts/
