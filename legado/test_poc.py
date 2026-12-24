@@ -1,5 +1,5 @@
 """
-UNIVERSIDADE CLARETIANO - TRABALHO DE CONCLUSAO DE CURSO (MBA ENG. DE SOFTWARE)
+USP/ESALQ - TRABALHO DE CONCLUSAO DE CURSO (MBA ENG. DE SOFTWARE)
 AUTOR: Rogerio Cardoso de Oliveira
 ORIENTADOR: Prof. Dr. Alexandre Leite Rangel
 TITULO: Script de Prova de Conceito (PoC) para Desambiguacao Semantica de Pedidos

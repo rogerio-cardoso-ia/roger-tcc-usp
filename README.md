@@ -1,6 +1,6 @@
 # De Mensagens a Pedidos — Prova de Conceito
 
-**Claretiano Centro Universitário — MBA em Engenharia de Software**
+**USP/ESALQ · MBA em Engenharia de Software**
 **Autor:** Rogério Cardoso de Oliveira · **Orientador:** Prof. Dr. Alexandre Leite Rangel
 
 [![Testes](https://github.com/rogerio-cardoso-ia/roger-tcc-usp/actions/workflows/testes.yml/badge.svg)](https://github.com/rogerio-cardoso-ia/roger-tcc-usp/actions/workflows/testes.yml)
